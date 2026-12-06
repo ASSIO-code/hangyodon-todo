@@ -1,0 +1,873 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>한교동 RPG 플래너 — Desktop</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#E4EDED',
+        'on-background': '#112A2A',
+        'surface': '#F8FAFA',
+        'on-surface': '#112A2A',
+        'sub-surface': '#D3E4E3',
+        'on-sub-surface': '#112A2A',
+        'primary': '#1A7577',
+        'on-primary': '#FFFFFF',
+        'primary-deep': '#13585A',
+        'on-primary-deep': '#FFFFFF',
+        'secondary': '#B84A54',
+        'on-secondary': '#FFFFFF',
+        'muted': '#466362',
+        'border': '#B8CECD',
+        'error': '#B3261E',
+        'on-error': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+        'numeric': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'numeric-lg': ['20px', { lineHeight: '24px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'numeric-md': ['14px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'numeric-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'progress-fill': '250ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'progress-fill': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'progress-fill': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-background text-on-background font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] max-w-[1120px] mx-auto px-gutter-xl py-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Minimal Header -->
+    <header class="flex items-center justify-between gap-gutter-lg pb-gutter-lg mb-gutter-xl border-b border-border">
+      <div class="flex items-center gap-gutter-md">
+        <div class="w-9 h-9 rounded bg-sub-surface border border-border flex items-center justify-center" aria-hidden="true">
+          <svg class="w-5 h-5 text-primary-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 12c2-4 6-6 10-6s8 2 10 6c-2 4-6 6-10 6s-8-2-10-6z"></path>
+            <circle cx="9" cy="11" r="1.5"></circle>
+            <circle cx="15" cy="11" r="1.5"></circle>
+          </svg>
+        </div>
+        <div>
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-background">한교동 데일리</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-muted">차분한 하루 기록</p>
+        </div>
+      </div>
+
+      <!-- Primary View Tabs (Desktop) -->
+      <nav aria-label="주요 화면">
+        <div role="tablist" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-md bg-surface border border-border">
+          <button role="tab" id="tab-tasks" aria-selected="true" aria-controls="panel-tasks" data-tab="tasks" type="button" class="tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-sub-surface text-on-sub-surface border border-primary font-label text-label-md transition-colors duration-state-change">
+            <svg class="w-4 h-4 text-primary-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 11 12 14 22 4"></polyline>
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+            </svg>
+            <span data-design-text-token="label-md">할 일</span>
+          </button>
+          <button role="tab" id="tab-shop" aria-selected="false" aria-controls="panel-shop" data-tab="shop" type="button" class="tab-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-muted hover:text-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
+            </svg>
+            <span data-design-text-token="label-md">진주 상점</span>
+          </button>
+          <button role="tab" id="tab-quests" aria-selected="false" aria-controls="panel-quests" data-tab="quests" type="button" class="tab-btn relative inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-muted hover:text-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="6"></circle>
+              <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"></path>
+            </svg>
+            <span data-design-text-token="label-md">미션·도감</span>
+            <span id="quest-dot" class="w-2 h-2 rounded-full bg-secondary" aria-label="수령 가능 보상"></span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Asymmetric 2-Column Split Layout -->
+    <div class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-gutter-xl items-start">
+      <!-- Left Sticky Column: Persistent Character Status Module -->
+      <aside class="lg:sticky lg:top-gutter-xl flex flex-col gap-gutter-lg">
+        <section data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-surface text-on-surface border border-border rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-lg" aria-label="캐릭터 상태">
+          <!-- Level & Status Line -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span id="level-badge" data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-sub-surface text-on-sub-surface border border-border">
+              <span data-design-text-token="numeric-sm" class="font-numeric text-numeric-sm tabular-nums">LV.4</span>
+            </span>
+            <span id="status-line" data-design-text-token="label-sm" class="font-label text-label-sm text-muted text-right">
+              한교동과 차분히 정리 중
+            </span>
+          </div>
+
+          <!-- Hangyodon Image Avatar with Live Accessory Overlay -->
+          <div class="bg-sub-surface border border-border rounded-md p-gutter-md flex items-center justify-center overflow-hidden">
+            <div class="relative w-full max-w-[220px]">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDFCGPgRaV0gT9MH_12h-tA6F32iito5cEC00yGD1lZfKSlLgO6ItjQYfNGSO9pOhLrd3GC-A688INsvJMHXLfkzd8ftpw5Ryjf0R2COogG04CXci3Dxvmwmmw4RaHjFcukgbjoeGP0IefcIl83kAei0MprN7Xc__1CJMPeN7SpdtB7pvHr0r6aLAVz1tNLtCBzRKldf2c_4siY7XbY4NYkzmKTKyAAFmicHGQPWEONGWZg19Cg5HqQ-vo" alt="한교동 아바타" class="w-full h-auto rounded-sm block">
+              <svg viewBox="0 0 210 136" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                <!-- Face Slot: Blush -->
+                <g id="slot-face-blush" class="hidden">
+                  <ellipse cx="78" cy="70" rx="5.5" ry="3" fill="#F28B93" opacity="0.75"></ellipse>
+                  <ellipse cx="132" cy="70" rx="5.5" ry="3" fill="#F28B93" opacity="0.75"></ellipse>
+                </g>
+                <!-- Face Slot: Round Glasses -->
+                <g id="slot-face-glasses" class="hidden">
+                  <circle cx="91" cy="59" r="12" fill="none" stroke="#1A3C3B" stroke-width="2"></circle>
+                  <circle cx="119" cy="59" r="12" fill="none" stroke="#1A3C3B" stroke-width="2"></circle>
+                  <line x1="103" y1="59" x2="107" y2="59" stroke="#1A3C3B" stroke-width="2"></line>
+                </g>
+                <!-- Head Slot: Beret -->
+                <g id="slot-head-beret" class="hidden">
+                  <path d="M84 35 C86 20, 124 20, 126 35 Z" fill="#F28B93" stroke="#1A3C3B" stroke-width="1.75" stroke-linejoin="round"></path>
+                  <line x1="105" y1="20" x2="105" y2="16" stroke="#1A3C3B" stroke-width="1.75" stroke-linecap="round"></line>
+                </g>
+                <!-- Head Slot: Pearl Ribbon -->
+                <g id="slot-head-ribbon" class="hidden">
+                  <path d="M105 31 L91 24 L91 38 Z" fill="#F28B93" stroke="#1A3C3B" stroke-width="1.75" stroke-linejoin="round"></path>
+                  <path d="M105 31 L119 24 L119 38 Z" fill="#F28B93" stroke="#1A3C3B" stroke-width="1.75" stroke-linejoin="round"></path>
+                  <circle cx="105" cy="31" r="4" fill="#FFFFFF" stroke="#1A3C3B" stroke-width="1.75"></circle>
+                </g>
+                <!-- Head Slot: Mint Cap -->
+                <g id="slot-head-cap" class="hidden">
+                  <path d="M82 36 C86 19, 124 19, 128 36 Z" fill="#006A68" stroke="#1A3C3B" stroke-width="1.75" stroke-linejoin="round"></path>
+                  <path d="M80 36 L136 36 C136 40, 126 41, 118 39 L80 36 Z" fill="#FFFFFF" stroke="#1A3C3B" stroke-width="1.75" stroke-linejoin="round"></path>
+                </g>
+                <!-- Hand Slot: Iced Coffee -->
+                <g id="slot-hand-coffee" class="hidden">
+                  <path d="M137 83 L151 83 L149 103 L139 103 Z" fill="#FFFFFF" stroke="#1A3C3B" stroke-width="1.75" stroke-linejoin="round"></path>
+                  <line x1="135" y1="83" x2="153" y2="83" stroke="#1A3C3B" stroke-width="1.75" stroke-linecap="round"></line>
+                  <line x1="144" y1="83" x2="147" y2="75" stroke="#1A3C3B" stroke-width="1.75" stroke-linecap="round"></line>
+                </g>
+                <!-- Hand Slot: Luminous Pearl -->
+                <g id="slot-hand-pearl" class="hidden">
+                  <circle cx="145" cy="92" r="8" fill="#FFFFFF" stroke="#1A3C3B" stroke-width="1.75"></circle>
+                  <path d="M142 89 A3 3 0 0 1 146 87" fill="none" stroke="#3EB8B6" stroke-width="1.5" stroke-linecap="round"></path>
+                </g>
+                <g id="slot-head-crown" class="hidden">
+                  <path d="M88 33 L92 19 L100 27 L105 16 L110 27 L118 19 L122 33 Z" fill="#F28B93" stroke="#1A3C3B" stroke-width="1.75" stroke-linejoin="round"></path>
+                </g>
+                <g id="slot-head-headband" class="hidden">
+                  <rect x="82" y="31" width="46" height="11" rx="5.5" fill="#EBF6F5" stroke="#1A3C3B" stroke-width="1.75"></rect>
+                  <line x1="94" y1="36.5" x2="100" y2="36.5" stroke="#1A3C3B" stroke-width="1.5" stroke-linecap="round"></line>
+                  <line x1="110" y1="36.5" x2="116" y2="36.5" stroke="#1A3C3B" stroke-width="1.5" stroke-linecap="round"></line>
+                </g>
+                <g id="slot-face-sunglasses" class="hidden">
+                  <rect x="78" y="51" width="24" height="15" rx="4" fill="#1A3C3B" stroke="#1A3C3B" stroke-width="1.75"></rect>
+                  <rect x="108" y="51" width="24" height="15" rx="4" fill="#1A3C3B" stroke="#1A3C3B" stroke-width="1.75"></rect>
+                  <line x1="102" y1="57" x2="108" y2="57" stroke="#1A3C3B" stroke-width="2"></line>
+                </g>
+                <g id="slot-hand-book" class="hidden">
+                  <rect x="136" y="81" width="16" height="20" rx="2" fill="#3EB8B6" stroke="#1A3C3B" stroke-width="1.75"></rect>
+                  <line x1="141" y1="81" x2="141" y2="101" stroke="#1A3C3B" stroke-width="1.5"></line>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- XP Gauge -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">경험치</span>
+              <span id="xp-text" data-design-text-token="numeric-sm" class="font-numeric text-numeric-sm text-muted tabular-nums">145 / 200 XP</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-sub-surface border border-border overflow-hidden">
+              <div id="xp-bar" class="h-full bg-primary rounded-full transition-all duration-progress-fill ease-progress-fill" style="width: 72.5%;"></div>
+            </div>
+          </div>
+
+          <!-- Currency & Streak Grid -->
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <div class="bg-sub-surface border border-border rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs text-primary-deep">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M9 9.5c1-1 3-1 4 0"></path>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">진주</span>
+              </div>
+              <span id="pearl-count" data-design-text-token="numeric-lg" class="font-numeric text-numeric-lg text-on-sub-surface tabular-nums">120</span>
+            </div>
+
+            <div class="bg-sub-surface border border-border rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs text-secondary">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5Z"></path>
+                </svg>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">콤보</span>
+              </div>
+              <span id="streak-count" data-design-text-token="numeric-lg" class="font-numeric text-numeric-lg text-on-sub-surface tabular-nums">5일</span>
+            </div>
+          </div>
+
+          <!-- Daily Completion Bar -->
+          <div class="pt-gutter-md border-t border-border flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">오늘의 달성률</span>
+              <span id="daily-rate-text" data-design-text-token="numeric-md" class="font-numeric text-numeric-md text-primary-deep tabular-nums">50% (2/4)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-sub-surface border border-border overflow-hidden">
+              <div id="daily-rate-bar" class="h-full bg-primary rounded-full transition-all duration-progress-fill ease-progress-fill" style="width: 50%;"></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Main Content Area -->
+      <main class="flex flex-col gap-gutter-lg min-w-0">
+        <!-- TAB 1: TASKS VIEW -->
+        <section id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" class="flex flex-col gap-gutter-lg">
+          <!-- Add Task Form -->
+          <form id="task-form" class="bg-surface border border-border rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <label class="relative flex-1 flex items-center">
+                <span class="sr-only">할 일 입력</span>
+                <span aria-hidden="true" class="absolute left-gutter-md text-muted pointer-events-none">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </span>
+                <input id="task-input" type="text" maxlength="24" placeholder="새 할 일을 입력하세요" class="w-full rounded bg-surface text-on-surface placeholder:text-muted border border-border pl-9 pr-gutter-md py-gutter-sm font-body text-body-md focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none transition-colors duration-state-change">
+              </label>
+
+              <button id="priority-toggle-btn" type="button" aria-label="중요 표시" aria-pressed="false" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-muted border border-border hover:border-secondary transition-colors duration-state-change">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </button>
+
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center px-gutter-lg h-10 rounded bg-primary text-on-primary border border-primary hover:bg-primary-deep hover:text-on-primary-deep hover:border-primary-deep transition-colors duration-state-change">
+                <span data-design-text-token="label-md" class="font-label text-label-md">추가</span>
+              </button>
+            </div>
+
+            <!-- Category Selector -->
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs" role="group" aria-label="카테고리 선택">
+                <button type="button" data-form-cat="일상" class="form-cat-btn px-gutter-sm py-gutter-xs rounded-full bg-sub-surface text-on-sub-surface border border-primary font-label text-label-sm transition-colors duration-state-change">일상</button>
+                <button type="button" data-form-cat="업무" class="form-cat-btn px-gutter-sm py-gutter-xs rounded-full bg-surface text-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">업무</button>
+                <button type="button" data-form-cat="건강" class="form-cat-btn px-gutter-sm py-gutter-xs rounded-full bg-surface text-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors duration-state-change">건강</button>
+              </div>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted tabular-nums">+15 XP · +10 진주</span>
+            </div>
+          </form>
+
+          <!-- Category Filter Bar -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-sub-surface border border-border" role="group" aria-label="할 일 필터">
+              <button type="button" data-filter="전체" class="filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change">전체</button>
+              <button type="button" data-filter="일상" class="filter-btn px-gutter-md py-gutter-xs rounded-sm text-muted hover:text-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">일상</button>
+              <button type="button" data-filter="업무" class="filter-btn px-gutter-md py-gutter-xs rounded-sm text-muted hover:text-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">업무</button>
+              <button type="button" data-filter="건강" class="filter-btn px-gutter-md py-gutter-xs rounded-sm text-muted hover:text-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change">건강</button>
+            </div>
+            <span id="task-count-label" data-design-text-token="numeric-sm" class="font-numeric text-numeric-sm text-muted tabular-nums">4개 항목</span>
+          </div>
+
+          <!-- Task List -->
+          <ul id="task-list" class="flex flex-col gap-gutter-sm" aria-label="할 일 목록"></ul>
+        </section>
+
+        <!-- TAB 2: PEARL SHOP VIEW -->
+        <section id="panel-shop" role="tabpanel" aria-labelledby="tab-shop" class="hidden flex flex-col gap-gutter-xl">
+          <!-- Snacks Section -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-background">간식 먹이기</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">경험치 즉시 획득</span>
+            </div>
+            <div id="snack-grid" class="grid grid-cols-2 gap-gutter-md"></div>
+          </div>
+
+          <!-- Accessories Section -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-background">액세서리</h2>
+              <div class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded bg-sub-surface border border-border" role="group" aria-label="슬롯 필터">
+                <button type="button" data-slot-filter="전체" class="slot-filter-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface text-on-surface border border-border font-label text-label-sm">전체</button>
+                <button type="button" data-slot-filter="머리" class="slot-filter-btn px-gutter-sm py-gutter-xs rounded-sm text-muted border border-transparent font-label text-label-sm">머리</button>
+                <button type="button" data-slot-filter="얼굴" class="slot-filter-btn px-gutter-sm py-gutter-xs rounded-sm text-muted border border-transparent font-label text-label-sm">얼굴</button>
+                <button type="button" data-slot-filter="손" class="slot-filter-btn px-gutter-sm py-gutter-xs rounded-sm text-muted border border-transparent font-label text-label-sm">손</button>
+              </div>
+            </div>
+            <div id="accessory-grid" class="grid grid-cols-2 gap-gutter-md"></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: QUESTS & BADGES VIEW -->
+        <section id="panel-quests" role="tabpanel" aria-labelledby="tab-quests" class="hidden flex flex-col gap-gutter-xl">
+          <!-- Daily Quests -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-background">일일 미션</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">매일 자정 초기화</span>
+            </div>
+            <ul id="quest-list" class="flex flex-col gap-gutter-sm"></ul>
+          </div>
+
+          <!-- Achievement Badges -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-background">업적 도감</h2>
+              <span id="badge-progress-label" data-design-text-token="numeric-sm" class="font-numeric text-numeric-sm text-muted tabular-nums">3 / 6 달성</span>
+            </div>
+            <div id="badge-grid" class="grid grid-cols-3 gap-gutter-md"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        level: 4,
+        xp: 145,
+        xpMax: 200,
+        pearls: 120,
+        streak: 5,
+        statusLine: '한교동과 차분히 정리 중',
+        activeTab: 'tasks',
+        filterCategory: '전체',
+        formCategory: '일상',
+        formPriority: false,
+        slotFilter: '전체',
+        snacksFed: 0,
+        equipped: {
+          머리: null,
+          얼굴: null,
+          손: null,
+        },
+        tasks: [
+          { id: 1, title: '아침 물 500ml 마시기', category: '건강', priority: false, done: true, rewarded: true },
+          { id: 2, title: '주간 일정표 검토', category: '업무', priority: true, done: true, rewarded: true },
+          { id: 3, title: '책상 위 정리하기', category: '일상', priority: false, done: false, rewarded: false },
+          { id: 4, title: '저녁 스트레칭 15분', category: '건강', priority: true, done: false, rewarded: false },
+        ],
+        snacks: [
+          { id: 'shrimp', name: '새우튀김', xp: 25, price: 15 },
+          { id: 'naruto', name: '나루토마키', xp: 35, price: 20 },
+          { id: 'pudding', name: '말차 푸딩', xp: 55, price: 30 },
+          { id: 'tea', name: '따뜻한 보리차', xp: 15, price: 10 },
+        ],
+        accessories: [
+          { id: 'head-beret', slot: '머리', name: '코랄 베레모', price: 45, owned: true },
+          { id: 'head-ribbon', slot: '머리', name: '진주 리본', price: 60, owned: false },
+          { id: 'head-cap', slot: '머리', name: '딥틸 캡모자', price: 50, owned: false },
+          { id: 'head-crown', slot: '머리', name: '미니 왕관', price: 65, owned: false },
+          { id: 'head-headband', slot: '머리', name: '수면 안대', price: 40, owned: false },
+          { id: 'face-glasses', slot: '얼굴', name: '둥근 안경', price: 40, owned: true },
+          { id: 'face-blush', slot: '얼굴', name: '수줍은 볼터치', price: 35, owned: false },
+          { id: 'face-sunglasses', slot: '얼굴', name: '선글라스', price: 55, owned: false },
+          { id: 'hand-coffee', slot: '손', name: '아이스 커피', price: 45, owned: false },
+          { id: 'hand-pearl', slot: '손', name: '반짝이는 진주', price: 70, owned: false },
+          { id: 'hand-book', slot: '손', name: '데일리 노트', price: 50, owned: false },
+        ],
+        quests: [
+          { id: 'q1', title: '할 일 3개 완료', target: 3, reward: 20, claimed: false, type: 'tasksDone' },
+          { id: 'q2', title: '중요 할 일 1개 완료', target: 1, reward: 25, claimed: false, type: 'priorityDone' },
+          { id: 'q3', title: '간식 1회 먹이기', target: 1, reward: 15, claimed: false, type: 'snacksFed' },
+        ],
+        badges: [
+          { id: 'b1', name: '첫 물결', desc: '첫 할 일 완료', unlocked: true },
+          { id: 'b2', name: '진주 수집가', desc: '진주 100개 보유', unlocked: true },
+          { id: 'b3', name: '5일 연속', desc: '연속 5일 출석', unlocked: true },
+          { id: 'b4', name: '패션 리더', desc: '아이템 3개 수집', unlocked: false },
+          { id: 'b5', name: '레벨 5 달성', desc: '한교동 LV.5', unlocked: false },
+          { id: 'b6', name: '완벽한 하루', desc: '오늘 할 일 100%', unlocked: false },
+        ],
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      function addXp(amount) {
+        state.xp += amount;
+        while (state.xp >= state.xpMax) {
+          state.xp -= state.xpMax;
+          state.level += 1;
+          state.xpMax += 50;
+          state.statusLine = '레벨 업! 한교동이 성장했어요';
+        }
+        while (state.xp < 0 && state.level > 1) {
+          state.level -= 1;
+          state.xpMax = Math.max(100, state.xpMax - 50);
+          state.xp += state.xpMax;
+        }
+        if (state.xp < 0) state.xp = 0;
+      }
+
+      function updateBadges() {
+        const ownedCount = state.accessories.filter((a) => a.owned).length;
+        const total = state.tasks.length;
+        const done = state.tasks.filter((t) => t.done).length;
+        state.badges.forEach((b) => {
+          if (b.id === 'b2' && state.pearls >= 100) b.unlocked = true;
+          if (b.id === 'b4' && ownedCount >= 3) b.unlocked = true;
+          if (b.id === 'b5' && state.level >= 5) b.unlocked = true;
+          if (b.id === 'b6' && total > 0 && done === total) b.unlocked = true;
+        });
+      }
+
+      function renderStatus() {
+        el('level-badge').querySelector('span').textContent = `LV.${state.level}`;
+        el('status-line').textContent = state.statusLine;
+        el('xp-text').textContent = `${state.xp} / ${state.xpMax} XP`;
+        el('xp-bar').style.width = `${Math.min(100, Math.round((state.xp / state.xpMax) * 100))}%`;
+        el('pearl-count').textContent = String(state.pearls);
+        el('streak-count').textContent = `${state.streak}일`;
+
+        const total = state.tasks.length;
+        const done = state.tasks.filter((t) => t.done).length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        el('daily-rate-text').textContent = `${pct}% (${done}/${total})`;
+        el('daily-rate-bar').style.width = `${pct}%`;
+
+        // Avatar equipped SVG layers
+        const allSlots = ['head-beret', 'head-ribbon', 'head-cap', 'head-crown', 'head-headband', 'face-glasses', 'face-blush', 'face-sunglasses', 'hand-coffee', 'hand-pearl', 'hand-book'];
+        allSlots.forEach((slotId) => {
+          const node = el(`slot-${slotId}`);
+          if (node) node.classList.add('hidden');
+        });
+        Object.values(state.equipped).forEach((equippedId) => {
+          if (equippedId) {
+            const node = el(`slot-${equippedId}`);
+            if (node) node.classList.remove('hidden');
+          }
+        });
+
+        // Quest notification dot
+        const hasClaimable = state.quests.some((q) => !q.claimed && getQuestProgress(q) >= q.target);
+        el('quest-dot').classList.toggle('hidden', !hasClaimable);
+      }
+
+      function renderTasks() {
+        const list = el('task-list');
+        const filtered = state.filterCategory === '전체'
+          ? state.tasks
+          : state.tasks.filter((t) => t.category === state.filterCategory);
+
+        el('task-count-label').textContent = `${filtered.length}개 항목`;
+        list.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'bg-surface border border-border rounded-md p-gutter-xl text-center';
+          empty.innerHTML = `<p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">등록된 할 일이 없습니다</p>`;
+          list.appendChild(empty);
+          return;
+        }
+
+        filtered.forEach((task) => {
+          const li = document.createElement('li');
+          li.className = `bg-surface border ${task.priority && !task.done ? 'border-secondary' : 'border-border'} rounded-md px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md transition-colors duration-state-change`;
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.setAttribute('aria-label', task.done ? '완료 해제' : '완료 표시');
+          checkBtn.className = `w-5 h-5 rounded-sm border flex items-center justify-center shrink-0 transition-colors duration-state-change ${
+            task.done ? 'bg-primary border-primary text-on-primary' : 'bg-surface border-border text-transparent hover:border-primary'
+          }`;
+          checkBtn.innerHTML = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
+          checkBtn.addEventListener('click', () => {
+            task.done = !task.done;
+            if (task.done) {
+              addXp(15);
+              state.pearls += 10;
+              state.statusLine = '할 일 완료! +15 XP · 진주 +10';
+            } else {
+              addXp(-15);
+              state.pearls = Math.max(0, state.pearls - 10);
+              state.statusLine = '완료 해제 · -15 XP';
+            }
+            updateBadges();
+            renderAll();
+          });
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'flex items-center gap-gutter-sm min-w-0 flex-1';
+
+          const titleSpan = document.createElement('span');
+          titleSpan.setAttribute('data-design-text-token', 'body-md');
+          titleSpan.className = `font-body text-body-md truncate ${task.done ? 'line-through text-muted' : 'text-on-surface'}`;
+          titleSpan.textContent = task.title;
+
+          const catPill = document.createElement('span');
+          catPill.setAttribute('data-design-text-token', 'label-sm');
+          catPill.className = 'px-gutter-sm py-gutter-xs rounded-full bg-sub-surface text-muted border border-border font-label text-label-sm shrink-0';
+          catPill.textContent = task.category;
+
+          titleWrap.appendChild(titleSpan);
+          titleWrap.appendChild(catPill);
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-gutter-xs shrink-0';
+
+          const starBtn = document.createElement('button');
+          starBtn.type = 'button';
+          starBtn.setAttribute('aria-label', '중요 표시');
+          starBtn.className = `w-8 h-8 rounded border flex items-center justify-center transition-colors duration-state-change ${
+            task.priority ? 'bg-sub-surface border-secondary text-secondary' : 'bg-surface border-transparent text-muted hover:border-border'
+          }`;
+          starBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="${task.priority ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+          starBtn.addEventListener('click', () => {
+            task.priority = !task.priority;
+            renderAll();
+          });
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.setAttribute('aria-label', '수정');
+          editBtn.className = 'w-8 h-8 rounded border border-transparent text-muted hover:text-on-surface hover:border-border flex items-center justify-center transition-colors duration-state-change';
+          editBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+          editBtn.addEventListener('click', () => {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = task.title;
+            input.maxLength = 24;
+            input.className = 'w-full rounded bg-surface text-on-surface border border-primary px-gutter-sm py-gutter-xs font-body text-body-md focus:outline-none';
+            titleWrap.replaceChild(input, titleSpan);
+            input.focus();
+            const commit = () => {
+              const val = input.value.trim();
+              if (val) task.title = val;
+              renderTasks();
+            };
+            input.addEventListener('blur', commit);
+            input.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') commit();
+            });
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.setAttribute('aria-label', '삭제');
+          delBtn.className = 'w-8 h-8 rounded border border-transparent text-muted hover:text-error hover:border-border flex items-center justify-center transition-colors duration-state-change';
+          delBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+          delBtn.addEventListener('click', () => {
+            state.tasks = state.tasks.filter((t) => t.id !== task.id);
+            updateBadges();
+            renderAll();
+          });
+
+          actions.appendChild(starBtn);
+          actions.appendChild(editBtn);
+          actions.appendChild(delBtn);
+
+          li.appendChild(checkBtn);
+          li.appendChild(titleWrap);
+          li.appendChild(actions);
+          list.appendChild(li);
+        });
+      }
+
+      function renderShop() {
+        const snackGrid = el('snack-grid');
+        snackGrid.innerHTML = '';
+        state.snacks.forEach((snack) => {
+          const canAfford = state.pearls >= snack.price;
+          const card = document.createElement('article');
+          card.setAttribute('data-component-id', 'card-action');
+          card.setAttribute('data-component-type', 'card');
+          card.setAttribute('data-component-variant', 'action');
+          card.className = 'bg-surface border border-border rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md';
+
+          card.innerHTML = `
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${snack.name}</h3>
+                <p data-design-text-token="numeric-sm" class="font-numeric text-numeric-sm text-primary-deep tabular-nums">+${snack.xp} XP</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-sub-surface text-on-sub-surface border border-border font-label text-label-sm">간식</span>
+            </header>
+            <footer class="pt-gutter-sm border-t border-border flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="numeric-md" class="font-numeric text-numeric-md text-on-surface tabular-nums">${snack.price} 진주</span>
+              <button type="button" ${canAfford ? '' : 'disabled'} class="feed-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary border border-primary hover:bg-primary-deep hover:text-on-primary-deep font-label text-label-md transition-colors duration-state-change disabled:opacity-40 disabled:pointer-events-none">먹이기</button>
+            </footer>
+          `;
+          card.querySelector('.feed-btn').addEventListener('click', () => {
+            if (state.pearls < snack.price) return;
+            state.pearls -= snack.price;
+            state.snacksFed += 1;
+            state.statusLine = `${snack.name} 냠냠! (+${snack.xp} XP)`;
+            addXp(snack.xp);
+            updateBadges();
+            renderAll();
+          });
+          snackGrid.appendChild(card);
+        });
+
+        const accGrid = el('accessory-grid');
+        accGrid.innerHTML = '';
+        const items = state.slotFilter === '전체'
+          ? state.accessories
+          : state.accessories.filter((a) => a.slot === state.slotFilter);
+
+        items.forEach((item) => {
+          const isEquipped = state.equipped[item.slot] === item.id;
+          const canAfford = state.pearls >= item.price;
+          const card = document.createElement('article');
+          card.setAttribute('data-component-id', 'card-action');
+          card.setAttribute('data-component-type', 'card');
+          card.setAttribute('data-component-variant', 'action');
+          card.className = `bg-surface border ${isEquipped ? 'border-primary' : 'border-border'} rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md`;
+
+          let btnHtml = '';
+          if (!item.owned) {
+            btnHtml = `<button type="button" ${canAfford ? '' : 'disabled'} class="acc-btn px-gutter-md py-gutter-xs rounded bg-primary text-on-primary border border-primary hover:bg-primary-deep hover:text-on-primary-deep font-label text-label-md transition-colors duration-state-change disabled:opacity-40 disabled:pointer-events-none">구매</button>`;
+          } else if (isEquipped) {
+            btnHtml = `<button type="button" class="acc-btn px-gutter-md py-gutter-xs rounded bg-sub-surface text-on-sub-surface border border-primary font-label text-label-md transition-colors duration-state-change">착용 중</button>`;
+          } else {
+            btnHtml = `<button type="button" class="acc-btn px-gutter-md py-gutter-xs rounded bg-surface text-on-surface border border-border hover:border-primary font-label text-label-md transition-colors duration-state-change">착용</button>`;
+          }
+
+          card.innerHTML = `
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${item.name}</h3>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-muted">${item.owned ? '보유 중' : '미보유'}</p>
+              </div>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-sub-surface text-on-sub-surface border border-border font-label text-label-sm">${item.slot}</span>
+            </header>
+            <footer class="pt-gutter-sm border-t border-border flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="numeric-md" class="font-numeric text-numeric-md text-on-surface tabular-nums">${item.owned ? '장착 가능' : `${item.price} 진주`}</span>
+              ${btnHtml}
+            </footer>
+          `;
+          card.querySelector('.acc-btn').addEventListener('click', () => {
+            if (!item.owned) {
+              if (state.pearls < item.price) return;
+              state.pearls -= item.price;
+              item.owned = true;
+              state.equipped[item.slot] = item.id;
+              state.statusLine = `${item.name} 착용 완료`;
+            } else if (isEquipped) {
+              state.equipped[item.slot] = null;
+              state.statusLine = `${item.name} 해제`;
+            } else {
+              state.equipped[item.slot] = item.id;
+              state.statusLine = `${item.name} 착용 완료`;
+            }
+            updateBadges();
+            renderAll();
+          });
+          accGrid.appendChild(card);
+        });
+      }
+
+      function getQuestProgress(q) {
+        if (q.type === 'tasksDone') return state.tasks.filter((t) => t.done).length;
+        if (q.type === 'priorityDone') return state.tasks.filter((t) => t.done && t.priority).length;
+        if (q.type === 'snacksFed') return state.snacksFed;
+        return 0;
+      }
+
+      function renderQuests() {
+        const qList = el('quest-list');
+        qList.innerHTML = '';
+        state.quests.forEach((q) => {
+          const progress = Math.min(q.target, getQuestProgress(q));
+          const ready = !q.claimed && progress >= q.target;
+
+          const li = document.createElement('li');
+          li.className = `bg-surface border ${ready ? 'border-secondary' : 'border-border'} rounded-md px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md`;
+
+          li.innerHTML = `
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">${q.title}</span>
+                <span data-design-text-token="numeric-sm" class="font-numeric text-numeric-sm text-muted tabular-nums">${progress}/${q.target}</span>
+              </div>
+              <span data-design-text-token="numeric-sm" class="font-numeric text-numeric-sm text-primary-deep tabular-nums">보상 +${q.reward} 진주</span>
+            </div>
+            <button type="button" ${ready ? '' : 'disabled'} class="claim-btn px-gutter-md py-gutter-xs rounded ${
+              q.claimed
+                ? 'bg-sub-surface text-muted border border-border'
+                : ready
+                  ? 'bg-secondary text-on-secondary border border-secondary'
+                  : 'bg-surface text-muted border border-border opacity-50'
+            } font-label text-label-md transition-colors duration-state-change">
+              ${q.claimed ? '수령 완료' : ready ? '보상 수령' : '진행 중'}
+            </button>
+          `;
+
+          if (ready) {
+            li.querySelector('.claim-btn').addEventListener('click', () => {
+              q.claimed = true;
+              state.pearls += q.reward;
+              state.statusLine = `미션 보상 진주 +${q.reward}`;
+              updateBadges();
+              renderAll();
+            });
+          }
+          qList.appendChild(li);
+        });
+
+        const unlockedCount = state.badges.filter((b) => b.unlocked).length;
+        el('badge-progress-label').textContent = `${unlockedCount} / ${state.badges.length} 달성`;
+
+        const bGrid = el('badge-grid');
+        bGrid.innerHTML = '';
+        state.badges.forEach((b) => {
+          const card = document.createElement('article');
+          card.className = `${b.unlocked ? 'bg-sub-surface border-primary' : 'bg-surface border-border opacity-60'} border rounded-md p-gutter-md flex flex-col items-center text-center gap-gutter-sm`;
+          card.innerHTML = `
+            <div class="w-10 h-10 rounded-full ${b.unlocked ? 'bg-surface text-primary-deep border-primary' : 'bg-sub-surface text-muted border-border'} border flex items-center justify-center" aria-hidden="true">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="8" r="6"/>
+                <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="label-md" class="font-label text-label-md text-on-surface">${b.name}</h3>
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-muted">${b.desc}</p>
+            </div>
+          `;
+          bGrid.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderStatus();
+        renderTasks();
+        renderShop();
+        renderQuests();
+      }
+
+      // Tab Switching
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-tab');
+          state.activeTab = target;
+          document.querySelectorAll('.tab-btn').forEach((b) => {
+            const active = b.getAttribute('data-tab') === target;
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+            b.className = active
+              ? 'tab-btn relative inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded bg-sub-surface text-on-sub-surface border border-primary font-label text-label-md transition-colors duration-state-change'
+              : 'tab-btn relative inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded text-muted hover:text-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change';
+          });
+          ['tasks', 'shop', 'quests'].forEach((panel) => {
+            el(`panel-${panel}`).classList.toggle('hidden', panel !== target);
+          });
+        });
+      });
+
+      // Form Category Selector
+      document.querySelectorAll('.form-cat-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.formCategory = btn.getAttribute('data-form-cat');
+          document.querySelectorAll('.form-cat-btn').forEach((b) => {
+            const active = b.getAttribute('data-form-cat') === state.formCategory;
+            b.className = active
+              ? 'form-cat-btn px-gutter-sm py-gutter-xs rounded-full bg-sub-surface text-on-sub-surface border border-primary font-label text-label-sm transition-colors duration-state-change'
+              : 'form-cat-btn px-gutter-sm py-gutter-xs rounded-full bg-surface text-muted border border-border hover:text-on-surface font-label text-label-sm transition-colors duration-state-change';
+          });
+        });
+      });
+
+      // Form Priority Toggle
+      el('priority-toggle-btn').addEventListener('click', () => {
+        state.formPriority = !state.formPriority;
+        const btn = el('priority-toggle-btn');
+        btn.setAttribute('aria-pressed', state.formPriority ? 'true' : 'false');
+        btn.className = state.formPriority
+          ? 'inline-flex items-center justify-center w-10 h-10 rounded bg-sub-surface text-secondary border border-secondary transition-colors duration-state-change'
+          : 'inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-muted border border-border hover:border-secondary transition-colors duration-state-change';
+      });
+
+      // Task Form Submit
+      el('task-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = el('task-input');
+        const text = input.value.trim();
+        if (!text) return;
+        state.tasks.unshift({
+          id: Date.now(),
+          title: text,
+          category: state.formCategory,
+          priority: state.formPriority,
+          done: false,
+        });
+        input.value = '';
+        state.formPriority = false;
+        el('priority-toggle-btn').setAttribute('aria-pressed', 'false');
+        el('priority-toggle-btn').className = 'inline-flex items-center justify-center w-10 h-10 rounded bg-surface text-muted border border-border hover:border-secondary transition-colors duration-state-change';
+        renderAll();
+      });
+
+      // Task Filter Buttons
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.filterCategory = btn.getAttribute('data-filter');
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-filter') === state.filterCategory;
+            b.className = active
+              ? 'filter-btn px-gutter-md py-gutter-xs rounded-sm bg-surface text-on-surface border border-border font-label text-label-md transition-colors duration-state-change'
+              : 'filter-btn px-gutter-md py-gutter-xs rounded-sm text-muted hover:text-on-surface border border-transparent font-label text-label-md transition-colors duration-state-change';
+          });
+          renderTasks();
+        });
+      });
+
+      // Shop Slot Filter Buttons
+      document.querySelectorAll('.slot-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.slotFilter = btn.getAttribute('data-slot-filter');
+          document.querySelectorAll('.slot-filter-btn').forEach((b) => {
+            const active = b.getAttribute('data-slot-filter') === state.slotFilter;
+            b.className = active
+              ? 'slot-filter-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface text-on-surface border border-border font-label text-label-sm'
+              : 'slot-filter-btn px-gutter-sm py-gutter-xs rounded-sm text-muted border border-transparent font-label text-label-sm';
+          });
+          renderShop();
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+
+
+</body></html>
