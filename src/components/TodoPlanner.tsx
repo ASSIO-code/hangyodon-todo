@@ -13,7 +13,7 @@ import {
   SNACK_ITEMS,
   Todo,
 } from "@/types/todo";
-import { HangyodonAvatar } from "./HangyodonAvatar";
+import { AccessoryPreview, HangyodonAvatar } from "./HangyodonAvatar";
 import {
   CheckIcon,
   EditIcon,
@@ -55,6 +55,8 @@ function createInitialProfile(today: string): GameProfile {
     claimedQuests: [],
     questDate: today,
     snacksFed: 0,
+    dailyCompletedCount: 0,
+    dailyDate: today,
   };
 }
 
@@ -82,6 +84,10 @@ function loadInitialProfile(): GameProfile {
     }
     if (parsed.lastCompletedDate !== today) {
       parsed.combo = 0;
+    }
+    if (parsed.dailyDate !== today) {
+      parsed.dailyDate = today;
+      parsed.dailyCompletedCount = 0;
     }
     return parsed;
   } catch {
@@ -129,14 +135,16 @@ export function TodoPlanner() {
     () => todos.filter((t) => t.createdAt === today),
     [todos, today]
   );
-  const todayCompletedCount = useMemo(
-    () => todayTodos.filter((t) => t.completed).length,
+  const todayUncompletedCount = useMemo(
+    () => todayTodos.filter((t) => !t.completed).length,
     [todayTodos]
   );
+  const dailyCompletedCount = profile.dailyCompletedCount ?? 0;
+  const dailyTotalCount = dailyCompletedCount + todayUncompletedCount;
   const completionRate =
-    todayTodos.length === 0
+    dailyTotalCount === 0
       ? 0
-      : Math.round((todayCompletedCount / todayTodos.length) * 100);
+      : Math.min(100, Math.round((dailyCompletedCount / dailyTotalCount) * 100));
 
   const filteredTodos = useMemo(() => {
     if (filter === "전체") return todos;
@@ -196,6 +204,8 @@ export function TodoPlanner() {
         totalCompleted: prev.totalCompleted + 1,
         combo: nextCombo,
         lastCompletedDate: today,
+        dailyCompletedCount: (prev.dailyCompletedCount ?? 0) + 1,
+        dailyDate: today,
       }));
 
       if (nextLevel > prevLevel) {
@@ -203,6 +213,11 @@ export function TodoPlanner() {
       } else {
         setSpeech(`잘했어! +${baseXp} XP 획득`);
       }
+    } else {
+      setProfile((prev) => ({
+        ...prev,
+        dailyCompletedCount: Math.max(0, (prev.dailyCompletedCount ?? 0) - 1),
+      }));
     }
   }
 
@@ -252,6 +267,8 @@ export function TodoPlanner() {
       totalCompleted: prev.totalCompleted + targets.length,
       combo: currentCombo,
       lastCompletedDate: today,
+      dailyCompletedCount: (prev.dailyCompletedCount ?? 0) + targets.length,
+      dailyDate: today,
     }));
 
     if (nextLevel > prevLevel) {
@@ -469,7 +486,7 @@ export function TodoPlanner() {
               </div>
             </div>
             <p className="mt-2 text-[11px] text-muted font-numeric">
-              오늘 {todayCompletedCount} / {todayTodos.length} 완료
+              오늘 {dailyCompletedCount} / {dailyTotalCount} 완료
             </p>
           </section>
         </aside>
@@ -793,16 +810,19 @@ export function TodoPlanner() {
                             : "bg-background border-border"
                         }`}
                       >
-                        <div>
-                          <div className="text-sm font-semibold text-on-surface">
-                            {item.name}
-                          </div>
-                          <div className="text-xs text-muted">
-                            {item.slot === "head"
-                              ? "머리 슬롯"
-                              : item.slot === "face"
-                              ? "얼굴 슬롯"
-                              : "손 슬롯"}
+                        <div className="flex items-center gap-3">
+                          <AccessoryPreview itemId={item.id} />
+                          <div>
+                            <div className="text-sm font-semibold text-on-surface">
+                              {item.name}
+                            </div>
+                            <div className="text-xs text-muted">
+                              {item.slot === "head"
+                                ? "머리 슬롯"
+                                : item.slot === "face"
+                                ? "얼굴 슬롯"
+                                : "손 슬롯"}
+                            </div>
                           </div>
                         </div>
                         <button
@@ -849,7 +869,7 @@ export function TodoPlanner() {
                     const progress =
                       quest.id === "q_combo_3"
                         ? profile.combo
-                        : todayCompletedCount;
+                        : dailyCompletedCount;
                     const completed = progress >= quest.target;
 
                     return (

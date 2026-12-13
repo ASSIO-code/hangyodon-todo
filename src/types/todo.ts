@@ -24,6 +24,8 @@ export interface GameProfile {
   claimedQuests: string[];
   questDate: string;
   snacksFed: number;
+  dailyCompletedCount?: number;
+  dailyDate?: string;
 }
 
 export interface SnackItem {
