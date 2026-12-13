@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ACCESSORY_ITEMS,
   ACHIEVEMENTS,
@@ -13,6 +13,14 @@ import {
   SNACK_ITEMS,
   Todo,
 } from "@/types/todo";
+import {
+  GameProfileRow,
+  profileToRow,
+  rowToProfile,
+  rowToTodo,
+  supabase,
+  TodoRow,
+} from "@/lib/supabase";
 import { AccessoryPreview, HangyodonAvatar } from "./HangyodonAvatar";
 import {
   CheckIcon,
@@ -29,9 +37,6 @@ import {
 
 type TabType = "todos" | "shop" | "quests";
 type FilterType = "전체" | Category;
-
-const TODOS_STORAGE_KEY = "hangyodon_todos_v1";
-const PROFILE_STORAGE_KEY = "hangyodon_profile_v1";
 
 function getTodayString(): string {
   const now = new Date();
@@ -60,51 +65,13 @@ function createInitialProfile(today: string): GameProfile {
   };
 }
 
-function loadInitialTodos(): Todo[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const saved = localStorage.getItem(TODOS_STORAGE_KEY);
-    return saved ? JSON.parse(saved) : [];
-  } catch {
-    return [];
-  }
-}
-
-function loadInitialProfile(): GameProfile {
-  const today = getTodayString();
-  const fallback = createInitialProfile(today);
-  if (typeof window === "undefined") return fallback;
-  try {
-    const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
-    if (!saved) return fallback;
-    const parsed: GameProfile = JSON.parse(saved);
-    if (parsed.questDate !== today) {
-      parsed.questDate = today;
-      parsed.claimedQuests = [];
-    }
-    if (parsed.lastCompletedDate !== today) {
-      parsed.combo = 0;
-    }
-    if (parsed.dailyDate !== today) {
-      parsed.dailyDate = today;
-      parsed.dailyCompletedCount = 0;
-    }
-    return parsed;
-  } catch {
-    return fallback;
-  }
-}
-
-const emptySubscribe = () => () => {};
-
 export function TodoPlanner() {
-  const mounted = useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false
+  const [userId, setUserId] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [todos, setTodos] = useState<Todo[]>([]);
+  const [profile, setProfile] = useState<GameProfile>(() =>
+    createInitialProfile(getTodayString())
   );
-  const [todos, setTodos] = useState<Todo[]>(loadInitialTodos);
-  const [profile, setProfile] = useState<GameProfile>(loadInitialProfile);
 
   const [activeTab, setActiveTab] = useState<TabType>("todos");
   const [filter, setFilter] = useState<FilterType>("전체");
@@ -117,14 +84,100 @@ export function TodoPlanner() {
   const [speech, setSpeech] = useState("오늘도 차분하게 해보자!");
 
   useEffect(() => {
-    if (!mounted) return;
-    localStorage.setItem(TODOS_STORAGE_KEY, JSON.stringify(todos));
-  }, [todos, mounted]);
+    let active = true;
 
-  useEffect(() => {
-    if (!mounted) return;
-    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
-  }, [profile, mounted]);
+    async function initSupabaseData() {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        let uid = session?.user?.id ?? null;
+        if (!uid) {
+          const { data: anonData, error: anonError } =
+            await supabase.auth.signInAnonymously();
+          if (anonError) {
+            console.error("Anonymous sign-in failed:", anonError);
+            return;
+          }
+          uid = anonData.user?.id ?? null;
+        }
+
+        if (!uid || !active) return;
+        setUserId(uid);
+
+        const todayStr = getTodayString();
+
+        const [todosRes, profileRes] = await Promise.all([
+          supabase
+            .from("todos")
+            .select("*")
+            .eq("user_id", uid)
+            .order("inserted_at", { ascending: false }),
+          supabase
+            .from("game_profiles")
+            .select("*")
+            .eq("user_id", uid)
+            .maybeSingle(),
+        ]);
+
+        if (!active) return;
+
+        if (todosRes.data) {
+          setTodos((todosRes.data as TodoRow[]).map(rowToTodo));
+        }
+
+        if (profileRes.data) {
+          const loaded = rowToProfile(profileRes.data as GameProfileRow);
+          let needsSync = false;
+          if (loaded.questDate !== todayStr) {
+            loaded.questDate = todayStr;
+            loaded.claimedQuests = [];
+            needsSync = true;
+          }
+          if (loaded.lastCompletedDate !== todayStr) {
+            loaded.combo = 0;
+            needsSync = true;
+          }
+          if (loaded.dailyDate !== todayStr) {
+            loaded.dailyDate = todayStr;
+            loaded.dailyCompletedCount = 0;
+            needsSync = true;
+          }
+          setProfile(loaded);
+          if (needsSync) {
+            await supabase
+              .from("game_profiles")
+              .upsert(profileToRow(uid, loaded));
+          }
+        } else {
+          const initial = createInitialProfile(todayStr);
+          setProfile(initial);
+          await supabase
+            .from("game_profiles")
+            .insert(profileToRow(uid, initial));
+        }
+      } finally {
+        if (active) setIsLoading(false);
+      }
+    }
+
+    initSupabaseData();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function syncProfile(nextProfile: GameProfile) {
+    setProfile(nextProfile);
+    if (!userId) return;
+    supabase
+      .from("game_profiles")
+      .upsert(profileToRow(userId, nextProfile))
+      .then(({ error }) => {
+        if (error) console.error("Failed to sync profile:", error);
+      });
+  }
 
   const today = getTodayString();
   const level = Math.min(10, Math.floor(profile.xp / 100) + 1);
@@ -174,6 +227,23 @@ export function TodoPlanner() {
     setNewText("");
     setNewImportant(false);
     setSpeech("새로운 목표가 생겼네!");
+
+    if (userId) {
+      supabase
+        .from("todos")
+        .insert({
+          id: item.id,
+          user_id: userId,
+          text: item.text,
+          category: item.category,
+          important: item.important,
+          completed: item.completed,
+          created_at: item.createdAt,
+        })
+        .then(({ error }) => {
+          if (error) console.error("Failed to insert todo:", error);
+        });
+    }
   }
 
   function handleToggleTodo(id: string) {
@@ -184,6 +254,17 @@ export function TodoPlanner() {
     setTodos((prev) =>
       prev.map((t) => (t.id === id ? { ...t, completed: nextCompleted } : t))
     );
+
+    if (userId) {
+      supabase
+        .from("todos")
+        .update({ completed: nextCompleted })
+        .eq("id", id)
+        .eq("user_id", userId)
+        .then(({ error }) => {
+          if (error) console.error("Failed to update todo:", error);
+        });
+    }
 
     if (nextCompleted) {
       const prevLevel = Math.min(10, Math.floor(profile.xp / 100) + 1);
@@ -197,16 +278,16 @@ export function TodoPlanner() {
       const nextLevel = Math.min(10, Math.floor(nextXp / 100) + 1);
       const levelUpBonus = nextLevel > prevLevel ? 30 : 0;
 
-      setProfile((prev) => ({
-        ...prev,
+      syncProfile({
+        ...profile,
         xp: nextXp,
-        pearls: prev.pearls + basePearls + comboBonus + levelUpBonus,
-        totalCompleted: prev.totalCompleted + 1,
+        pearls: profile.pearls + basePearls + comboBonus + levelUpBonus,
+        totalCompleted: profile.totalCompleted + 1,
         combo: nextCombo,
         lastCompletedDate: today,
-        dailyCompletedCount: (prev.dailyCompletedCount ?? 0) + 1,
+        dailyCompletedCount: (profile.dailyCompletedCount ?? 0) + 1,
         dailyDate: today,
-      }));
+      });
 
       if (nextLevel > prevLevel) {
         setSpeech(`Lv.${nextLevel} 달성! 진주 30개 보너스!`);
@@ -214,15 +295,25 @@ export function TodoPlanner() {
         setSpeech(`잘했어! +${baseXp} XP 획득`);
       }
     } else {
-      setProfile((prev) => ({
-        ...prev,
-        dailyCompletedCount: Math.max(0, (prev.dailyCompletedCount ?? 0) - 1),
-      }));
+      syncProfile({
+        ...profile,
+        dailyCompletedCount: Math.max(0, (profile.dailyCompletedCount ?? 0) - 1),
+      });
     }
   }
 
   function handleDeleteTodo(id: string) {
     setTodos((prev) => prev.filter((t) => t.id !== id));
+    if (userId) {
+      supabase
+        .from("todos")
+        .delete()
+        .eq("id", id)
+        .eq("user_id", userId)
+        .then(({ error }) => {
+          if (error) console.error("Failed to delete todo:", error);
+        });
+    }
   }
 
   const hasUncompletedInFilter = useMemo(
@@ -244,6 +335,17 @@ export function TodoPlanner() {
       prev.map((t) => (targetIds.has(t.id) ? { ...t, completed: true } : t))
     );
 
+    if (userId) {
+      supabase
+        .from("todos")
+        .update({ completed: true })
+        .in("id", Array.from(targetIds))
+        .eq("user_id", userId)
+        .then(({ error }) => {
+          if (error) console.error("Failed to bulk update todos:", error);
+        });
+    }
+
     const prevLevel = Math.min(10, Math.floor(profile.xp / 100) + 1);
     let gainedXp = 0;
     let gainedPearls = 0;
@@ -260,16 +362,16 @@ export function TodoPlanner() {
     const nextLevel = Math.min(10, Math.floor(nextXp / 100) + 1);
     const levelUpBonus = nextLevel > prevLevel ? 30 : 0;
 
-    setProfile((prev) => ({
-      ...prev,
+    syncProfile({
+      ...profile,
       xp: nextXp,
-      pearls: prev.pearls + gainedPearls + levelUpBonus,
-      totalCompleted: prev.totalCompleted + targets.length,
+      pearls: profile.pearls + gainedPearls + levelUpBonus,
+      totalCompleted: profile.totalCompleted + targets.length,
       combo: currentCombo,
       lastCompletedDate: today,
-      dailyCompletedCount: (prev.dailyCompletedCount ?? 0) + targets.length,
+      dailyCompletedCount: (profile.dailyCompletedCount ?? 0) + targets.length,
       dailyDate: today,
-    }));
+    });
 
     if (nextLevel > prevLevel) {
       setSpeech(`Lv.${nextLevel} 달성! 진주 30개 보너스!`);
@@ -286,6 +388,16 @@ export function TodoPlanner() {
 
     setTodos((prev) => prev.filter((t) => !completedIds.has(t.id)));
     setSpeech(`완료된 ${completedIds.size}개 항목을 정리했어.`);
+    if (userId) {
+      supabase
+        .from("todos")
+        .delete()
+        .in("id", Array.from(completedIds))
+        .eq("user_id", userId)
+        .then(({ error }) => {
+          if (error) console.error("Failed to delete completed todos:", error);
+        });
+    }
   }
 
   function handleStartEdit(todo: Todo) {
@@ -303,6 +415,16 @@ export function TodoPlanner() {
       prev.map((t) => (t.id === id ? { ...t, text: trimmed } : t))
     );
     setEditingId(null);
+    if (userId) {
+      supabase
+        .from("todos")
+        .update({ text: trimmed })
+        .eq("id", id)
+        .eq("user_id", userId)
+        .then(({ error }) => {
+          if (error) console.error("Failed to edit todo:", error);
+        });
+    }
   }
 
   function handleBuySnack(snackId: string) {
@@ -314,12 +436,12 @@ export function TodoPlanner() {
     const nextLevel = Math.min(10, Math.floor(nextXp / 100) + 1);
     const levelUpBonus = nextLevel > prevLevel ? 30 : 0;
 
-    setProfile((prev) => ({
-      ...prev,
-      pearls: prev.pearls - snack.cost + levelUpBonus,
+    syncProfile({
+      ...profile,
+      pearls: profile.pearls - snack.cost + levelUpBonus,
       xp: nextXp,
-      snacksFed: prev.snacksFed + 1,
-    }));
+      snacksFed: profile.snacksFed + 1,
+    });
     setSpeech(snack.reaction);
   }
 
@@ -330,36 +452,34 @@ export function TodoPlanner() {
     const isOwned = profile.ownedItems.includes(item.id);
     if (!isOwned) {
       if (profile.pearls < item.cost) return;
-      setProfile((prev) => ({
-        ...prev,
-        pearls: prev.pearls - item.cost,
-        ownedItems: [...prev.ownedItems, item.id],
-        equippedHead: item.slot === "head" ? item.id : prev.equippedHead,
-        equippedFace: item.slot === "face" ? item.id : prev.equippedFace,
-        equippedHand: item.slot === "hand" ? item.id : prev.equippedHand,
-      }));
+      syncProfile({
+        ...profile,
+        pearls: profile.pearls - item.cost,
+        ownedItems: [...profile.ownedItems, item.id],
+        equippedHead: item.slot === "head" ? item.id : profile.equippedHead,
+        equippedFace: item.slot === "face" ? item.id : profile.equippedFace,
+        equippedHand: item.slot === "hand" ? item.id : profile.equippedHand,
+      });
       setSpeech(`${item.name} 장착 완료!`);
       return;
     }
 
-    setProfile((prev) => {
-      if (item.slot === "head") {
-        return {
-          ...prev,
-          equippedHead: prev.equippedHead === item.id ? null : item.id,
-        };
-      }
-      if (item.slot === "face") {
-        return {
-          ...prev,
-          equippedFace: prev.equippedFace === item.id ? null : item.id,
-        };
-      }
-      return {
-        ...prev,
-        equippedHand: prev.equippedHand === item.id ? null : item.id,
-      };
-    });
+    if (item.slot === "head") {
+      syncProfile({
+        ...profile,
+        equippedHead: profile.equippedHead === item.id ? null : item.id,
+      });
+    } else if (item.slot === "face") {
+      syncProfile({
+        ...profile,
+        equippedFace: profile.equippedFace === item.id ? null : item.id,
+      });
+    } else {
+      syncProfile({
+        ...profile,
+        equippedHand: profile.equippedHand === item.id ? null : item.id,
+      });
+    }
   }
 
   function handleClaimQuest(questId: string) {
@@ -371,16 +491,16 @@ export function TodoPlanner() {
     const nextLevel = Math.min(10, Math.floor(nextXp / 100) + 1);
     const levelUpBonus = nextLevel > prevLevel ? 30 : 0;
 
-    setProfile((prev) => ({
-      ...prev,
+    syncProfile({
+      ...profile,
       xp: nextXp,
-      pearls: prev.pearls + quest.rewardPearls + levelUpBonus,
-      claimedQuests: [...prev.claimedQuests, questId],
-    }));
+      pearls: profile.pearls + quest.rewardPearls + levelUpBonus,
+      claimedQuests: [...profile.claimedQuests, questId],
+    });
     setSpeech("일일 퀘스트 보상 수령!");
   }
 
-  if (!mounted) {
+  if (isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-5">
         <div className="text-sm text-muted">불러오는 중...</div>
